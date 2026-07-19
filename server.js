@@ -8,7 +8,10 @@ const app = express();
 app.use(express.json());
 
 const dns = require("dns");
+const authController = require("./controller/authController");
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
+console.log(process.env.JWT_SECRET);
 
 mongoose
   .connect(process.env.MONGO_URI)
@@ -25,7 +28,7 @@ app.get("/api/professionals", async (req, res) => {
   }
 });
 
-app.get("/api/professionals/:id", async (req, res) => {
+const getProfessionals = async (req, res) => {
   try {
     const professional = await Professional.findById(req.params.id);
     if (professional === null) {
@@ -36,7 +39,9 @@ app.get("/api/professionals/:id", async (req, res) => {
     console.error(error);
     res.status(500).json({ message: error.message || "Something went wrong" });
   }
-});
+};
+
+app.get("/api/professionals/:id", getProfessionals);
 
 app.post("/api/professionals", async (req, res) => {
   try {
@@ -101,6 +106,9 @@ app.delete("/api/professionals/:id", async (req, res) => {
     res.status(500).json({ message: error.message || "Something went wrong" });
   }
 });
+
+app.post("/api/register", authController.register);
+app.post("/api/login", authController.login);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
